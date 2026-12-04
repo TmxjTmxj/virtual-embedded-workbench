@@ -56,6 +56,10 @@ AVR、Pico 的虚拟执行可在本机离线运行。STM32 虚拟执行需要 Re
 | --- | --- |
 | [![UNO 固件编辑器里带语法高亮的 C++ 源码。](docs/media/firmware.webp)](docs/media/firmware.webp) | [![RC 舵机示例运行时，逻辑分析仪捕捉数字脉冲。](docs/media/signal-trace.webp)](docs/media/signal-trace.webp) |
 
+| 温度工况与测量 | 作业结果和波形 |
+| --- | --- |
+| [![运行温度工况后，时间表与传感器实测曲线同屏显示。](docs/media/temperature-profile.webp)](docs/media/temperature-profile.webp) | [![作业管理器中的归档结果、数字脉冲和测量游标。](docs/media/job-evidence.webp)](docs/media/job-evidence.webp) |
+
 ```mermaid
 flowchart LR
     A["选板卡和器件<br/>导入 3D 模型"] --> B["零件定位与配合"]
