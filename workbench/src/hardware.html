@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>STM32 实物开发 · 嵌入式工作台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./hardware.css">
+  <script type="module" src="./hardware.js"></script>
+</head>
+<body>
+<header class="appbar">
+  <span class="brandmark" data-lucide="cpu"></span>
+  <div class="brand"><strong>嵌入式工作台</strong><span>EMBEDDED WORKBENCH</span></div>
+  <div class="file-actions"><a class="mode-link" href="./"><i data-lucide="box"></i>虚拟装配</a></div>
+</header>
+<main class="hardware-work">
+  <header class="hardware-heading">
+    <div><h1>STM32 实物开发</h1><p>从本机 CMake 工程编辑源码、编译 ELF，并通过 ST-LINK 连接目标板。</p></div>
+    <span class="hardware-mode"><i data-lucide="usb"></i> SWD · STM32CubeProgrammer</span>
+  </header>
+  <div id="active-message" class="hardware-message" aria-live="polite" hidden></div>
+  <div class="hardware-grid">
+    <section class="hardware-panel" aria-labelledby="project-title">
+      <header><i data-lucide="folder-open"></i><h2 id="project-title">固件工程</h2><span id="project-state">未打开</span></header>
+      <div class="panel-body project-body">
+        <label for="project-path">本机可信 CMake 工程目录</label>
+        <div class="field-action"><input id="project-path" type="text" placeholder="D:\Projects\MySTM32" autocomplete="off" spellcheck="false"><button id="open-project" class="outline">打开工程</button></div>
+        <div class="environment">
+          <p id="project-config">从工程中的 .ioc 读取目标与固件包。</p>
+          <div><button id="tool-status" class="outline">检查开发环境</button><button id="open-clion" class="outline" disabled>用 CLion 打开</button><button id="open-cubemx" class="outline" disabled>启动 CubeMX</button></div>
+        </div>
+        <div class="field-action field-split">
+          <label>源码文件<select id="sources" disabled></select></label>
+          <label>配置预设<select id="preset" disabled></select></label>
+        </div>
+        <textarea class="firmware-edit" id="source" aria-label="STM32 源码" spellcheck="false" disabled placeholder="打开工程并选择一个 .c、.h 或链接脚本"></textarea>
+        <div class="hardware-actions">
+          <span id="source-state">等待打开工程</span>
+          <button id="save-source" class="outline" disabled>保存源码</button>
+          <button id="build-project" class="primary" disabled><i data-lucide="hammer"></i>编译工程</button>
+        </div>
+      </div>
+    </section>
+    <section class="hardware-panel" aria-labelledby="probe-title">
+      <header><i data-lucide="usb"></i><h2 id="probe-title">目标板与烧录</h2><span id="target-state" aria-live="polite">未连接</span></header>
+      <div class="panel-body target-body">
+        <div class="field-action"><label class="grow">ST-LINK<select id="probe" disabled><option value="">未枚举</option></select></label><button id="scan" class="outline"><i data-lucide="refresh-cw"></i>扫描探针</button></div>
+        <div class="field-action"><label class="grow">SWD 频率<select id="frequency"><option value="1000">1000 kHz</option><option value="400">400 kHz</option><option value="100">100 kHz</option><option value="1800">1800 kHz</option><option value="4000">4000 kHz</option></select></label><button id="inspect" class="outline" disabled>读取目标</button></div>
+        <dl class="target-fields"><div><dt>目标芯片</dt><dd id="device">—</dd></div><div><dt>目标电压</dt><dd id="voltage">—</dd></div><div><dt>内部 Flash</dt><dd id="flash-size">—</dd></div></dl>
+        <div class="field-action"><label class="grow">ELF 固件<select id="artifact" disabled><option value="">尚未选择</option></select></label><button id="select-elf" class="outline">导入 ELF</button><input id="elf-file" type="file" accept=".elf" hidden></div>
+        <div id="artifact-details" class="artifact-details" hidden></div>
+        <label class="checkbox-label"><input id="reset-after" type="checkbox"> 校验通过后复位目标板</label>
+        <button id="prepare-flash" class="primary full" disabled><i data-lucide="upload"></i>核对烧录信息</button>
+      </div>
+    </section>
+    <section class="hardware-panel" aria-labelledby="wiring-title">
+      <header><i data-lucide="waypoints"></i><h2 id="wiring-title">实物接线表</h2><button id="export-wiring" class="outline">导出 CSV</button></header>
+      <div class="panel-body">
+        <p class="panel-note">填入目标板丝印或接头脚号。用板卡和探针手册核对 SWDIO、SWCLK、共地和目标电压参考。</p>
+        <div class="wiring-table-wrap">
+          <table class="physical-pins">
+            <thead><tr><th scope="col">探针信号</th><th scope="col">目标板端子</th><th scope="col">用途</th></tr></thead>
+            <tbody id="wiring"></tbody>
+          </table>
+        </div>
+        <div class="hardware-actions"><span id="wiring-state">接线保存在本机</span><button id="add-wiring" class="outline"><i data-lucide="plus"></i>添加外设连线</button></div>
+      </div>
+    </section>
+    <section class="hardware-panel" aria-labelledby="log-title">
+      <header><i data-lucide="terminal"></i><h2 id="log-title">执行日志</h2><select id="log-kind" aria-label="日志类型"><option value="tools">工具输出</option><option value="serial">实物串口</option></select></header>
+      <div class="panel-body log-body">
+        <div id="serial-controls" class="field-action" hidden>
+          <label>波特率<select id="baud"><option>115200</option><option>9600</option><option>57600</option><option>230400</option></select></label>
+          <button id="open-serial" class="outline">选择串口</button>
+          <button id="close-serial" class="outline" disabled>断开串口</button>
+        </div>
+        <pre id="hardware-log" tabindex="0" aria-label="当前日志">等待执行。工具输出来自本机进程。</pre>
+      </div>
+    </section>
+  </div>
+</main>
+<dialog id="flash-dialog" aria-labelledby="flash-title">
+  <h2 id="flash-title">确认写入实体 STM32</h2>
+  <p>请核对目标板和程序。该操作会写入目标板 Flash。</p>
+  <pre id="flash-plan"></pre>
+  <form method="dialog" class="hardware-actions">
+    <button class="outline" value="cancel" autofocus>取消</button>
+    <button id="execute-flash" class="primary" value="write">写入并校验</button>
+  </form>
+</dialog>
+</body>
+</html>

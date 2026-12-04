@@ -1,0 +1,80 @@
+{
+  "format": "workbench-assembly",
+  "version": 1,
+  "name": "按钮与外接 LED",
+  "parts": [
+    {
+      "id": "led",
+      "kind": "led",
+      "pins": [
+        "BB:B7",
+        "BB:B8"
+      ]
+    },
+    {
+      "id": "resistor",
+      "kind": "resistor",
+      "pins": [
+        "BB:A4",
+        "BB:A7"
+      ],
+      "value": 330
+    },
+    {
+      "id": "button",
+      "kind": "button",
+      "pins": [
+        "BB:E12",
+        "BB:E14",
+        "BB:F12",
+        "BB:F14"
+      ]
+    }
+  ],
+  "wires": [
+    {
+      "id": "led-feed",
+      "a": "D9",
+      "b": "BB:C4",
+      "color": "#dd8c26",
+      "lift": 19
+    },
+    {
+      "id": "led-ground",
+      "a": "GND2",
+      "b": "BB:C8",
+      "color": "#344b60",
+      "lift": 14
+    },
+    {
+      "id": "button-in",
+      "a": "D2",
+      "b": "BB:C12",
+      "color": "#edb83d",
+      "lift": 12
+    },
+    {
+      "id": "button-ground",
+      "a": "GND1",
+      "b": "BB:H14",
+      "color": "#557397",
+      "lift": 10
+    }
+  ],
+  "ports": [
+    {
+      "pin": "D2"
+    },
+    {
+      "pin": "D9"
+    },
+    {
+      "pin": "GND1",
+      "voltage": 0
+    },
+    {
+      "pin": "GND2",
+      "voltage": 0
+    }
+  ]
+}

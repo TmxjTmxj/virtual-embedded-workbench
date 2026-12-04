@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "powered-page-write-wrap",
+      "durationMs": 25,
+      "checks": [
+        {"type":"spiTransaction","partId":"spi-memory","command":6,"reason":null,"atMs":20},
+        {"type":"spiTransaction","partId":"spi-memory","command":2,"reason":null,"atMs":20},
+        {"type":"spiMemory","partId":"spi-memory","address":319,"value":165,"atMs":20},
+        {"type":"spiMemory","partId":"spi-memory","address":256,"value":90,"atMs":20},
+        {"type":"spiMemory","partId":"spi-memory","address":320,"value":255,"atMs":20},
+        {"type":"serial","includes":"SPI OK A5 5A","atMs":20}
+      ]
+    },
+    {
+      "id": "open-miso",
+      "durationMs": 25,
+      "removeWires": ["miso"],
+      "checks": [
+        {"type":"spiTransaction","partId":"spi-memory","command":3,"reason":"miso-open","atMs":20},
+        {"type":"spiMemory","partId":"spi-memory","address":319,"value":165,"atMs":20},
+        {"type":"serial","includes":"SPI FAIL","atMs":20}
+      ]
+    },
+    {
+      "id": "open-mosi",
+      "durationMs": 25,
+      "removeWires": ["mosi"],
+      "checks": [
+        {"type":"spiTransaction","partId":"spi-memory","command":3,"reason":"spi-wiring","atMs":20},
+        {"type":"spiMemory","partId":"spi-memory","address":319,"value":255,"atMs":20},
+        {"type":"serial","includes":"SPI FAIL","atMs":20}
+      ]
+    },
+    {
+      "id": "open-hold",
+      "durationMs": 25,
+      "removeWires": ["hold"],
+      "checks": [
+        {"type":"spiTransaction","partId":"spi-memory","command":3,"reason":"hold-not-high","atMs":20},
+        {"type":"serial","includes":"SPI FAIL","atMs":20}
+      ]
+    },
+    {
+      "id": "open-power",
+      "durationMs": 25,
+      "removeWires": ["vcc"],
+      "checks": [
+        {"type":"spiTransaction","partId":"spi-memory","command":3,"reason":"no-power","atMs":20},
+        {"type":"serial","includes":"SPI FAIL","atMs":20}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+node_modules/
+.tooling/
+.reports/
+dist/
+__pycache__/
+*.pyc
+*.log
+.env
+.env.*
+workbench/assets/cat-body.json

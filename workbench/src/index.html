@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>嵌入式仿真工作台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main id="workbench-boot" class="workbench-boot" aria-label="工作台启动状态">
+    <h1>嵌入式仿真工作台</h1>
+    <p id="workbench-boot-message" role="status">正在载入工程与仿真资源…</p>
+    <button type="button" id="workbench-reload" hidden>重新载入</button>
+  </main>
+  <script>
+    (() => {
+      const message=document.getElementById('workbench-boot-message');
+      const reload=document.getElementById('workbench-reload');
+      const show=text=>{
+        if(!message.isConnected)return;
+        message.textContent=text;
+        reload.hidden=false;
+      };
+      reload.onclick=()=>location.reload();
+      if(location.protocol==='file:')show('请双击工作台目录里的 start.cmd，从本机服务打开。');
+      else {
+        window.addEventListener('error',event=>{
+          const details=event.message;
+          if(details||event.target?.src)show('工作台加载失败。'+(details||'本机资源暂不可读。'));
+        },true);
+        window.addEventListener('unhandledrejection',event=>show('工作台加载失败。'+(event.reason?.message||'')));
+        setTimeout(()=>show('工作台载入超时。请检查 start.cmd 的运行窗口后重试。'),15000);
+      }
+    })();
+  </script>
+  <div id="workbench-panels" hidden>
+    <button id="import" type="button">打开工程</button>
+    <button id="export" type="button">导出工程</button>
+    <button id="new-project" type="button">新建工程</button>
+    <button id="open-local-project" type="button">本机工程</button>
+    <button id="open-parts" type="button">添加器件</button>
+    <button id="add-wire" type="button">接线</button>
+    <button id="open-results" type="button">作业结果</button>
+    <button id="run-batch" class="outline" type="button" hidden>批量验收</button>
+    <button id="export-assembly" type="button">导出装配清单</button>
+    <button id="export-assembly-pack" type="button">导出装配包</button>
+    <button id="import-assembly-pack" type="button">导入装配包</button>
+    <input id="assembly-pack-file" type="file" accept=".json" hidden>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <select id="scenario" aria-label="从示例开始"><option value="">选择示例</option></select>
+    <span id="notice"></span>
+    <span id="scene-hint">拖动旋转 · 右键平移 · 滚轮缩放</span>
+        <div class="view-tools">
+          <button id="perspective" title="轨道视图 (1)" aria-label="轨道视图" aria-pressed="true"><i data-lucide="box"></i></button>
+          <button id="top" title="正交俯视 (2)" aria-label="正交俯视" aria-pressed="false"><i data-lucide="scan"></i></button>
+          <button id="fit-view" title="适合装配 (F)" aria-label="适合装配"><i data-lucide="maximize"></i></button>
+          <button id="focus-selection" title="聚焦选中对象 (Z)" aria-label="聚焦选中对象" disabled><i data-lucide="focus"></i></button>
+          <button id="undo" title="撤销装配修改" aria-label="撤销装配修改"><i data-lucide="undo-2"></i></button>
+          <button id="redo" title="重做装配修改" aria-label="重做装配修改"><i data-lucide="redo-2"></i></button>
+        </div>
+        <div class="run-tools">
+          <button id="reset" title="复位仿真" aria-label="复位仿真"><i data-lucide="rotate-ccw"></i></button>
+          <button id="step-simulation" type="button" title="暂停时推进一个仿真采样步" hidden>单步</button>
+          <button id="run" class="primary"></button>
+        </div>
+        <div id="quick-temperature" class="temperature-input temperature-quick" role="group" aria-label="环境温度实时设定">
+          <label for="temperature">环境温度 <span>°C</span></label>
+          <input id="temperature" type="number" min="-55" max="125" step="any" inputmode="decimal" value="25">
+          <input id="temperature-slider" type="range" min="-55" max="125" step="0.125" value="25" aria-label="拖动调节环境温度">
+          <small id="temperature-state"></small>
+        </div>
+      <div id="viewport" class="viewport">
+        <div id="spatial-tools" class="spatial-tools" role="group" aria-label="三维位置与朝向" hidden>
+          <div class="spatial-actions">
+            <button type="button" id="spatial-select" title="选择零件" aria-pressed="true">选择</button>
+            <button type="button" id="spatial-move" title="三轴移动 (W)" aria-pressed="false">移动</button>
+            <button type="button" id="spatial-rotate" title="三轴旋转 (E)" aria-pressed="false">旋转</button>
+            <button type="button" id="spatial-mate" title="新建机械配合 (M)" aria-label="新建机械配合">配合</button>
+            <button type="button" id="spatial-space" aria-label="切换世界与局部坐标" title="切换世界与局部坐标">世界轴</button>
+            <button type="button" id="spatial-snap" title="吸附至 1 mm 或 15°" aria-pressed="false">吸附</button>
+            <button type="button" id="spatial-grid" title="显示参考网格" aria-pressed="false">网格</button>
+            <button type="button" id="spatial-bottom" title="从装配底面查看" aria-pressed="false">仰视</button>
+          </div>
+          <output id="spatial-read" hidden></output>
+        </div>
+        <div class="viewport-tooltip" hidden></div>
+        <div id="scene-error" class="scene-error" hidden></div>
+      </div>
+      <section id="network-browser" class="viewport network-browser" aria-label="电气网络" hidden>
+        <header>
+          <label>查找网络或引脚<input id="net-search" type="search" autocomplete="off" placeholder="例如 SDA、PE7 或器件编号"></label>
+          <span id="net-search-count" aria-live="polite"></span>
+        </header>
+        <div id="net-rows"></div>
+      </section>
+        <div id="environment-pane" class="drawer environment-pane" role="tabpanel" hidden>
+          <div class="environment-bar">
+            <label>温度工况
+              <select id="environment-mode" aria-label="温度工况">
+                <option value="manual">手动设定</option><option value="step">阶跃保持</option><option value="linear">线性插值</option>
+              </select>
+            </label>
+            <label class="environment-ambient" for="environment-temperature">环境温度
+              <input id="environment-temperature" type="number" min="-55" max="125" step="any" inputmode="decimal" value="25">
+              <span>°C</span>
+            </label>
+            <span id="environment-mode-state"></span>
+            <button id="download-measurements" class="outline" disabled>导出测量 CSV</button>
+          </div>
+          <div class="environment-grid">
+            <section class="environment-program" aria-label="温度时间表">
+              <div class="environment-actions">
+                <button id="profile-add" class="outline">添加工况点</button>
+                <button id="profile-import" class="outline">导入 CSV</button>
+                <button id="profile-export" class="outline">导出工况</button>
+                <input id="profile-file" type="file" accept=".csv,text/csv" hidden>
+              </div>
+              <p id="profile-feedback" role="status"></p>
+              <table class="profile-table">
+                <thead><tr><th scope="col">虚拟时间 / ms</th><th scope="col">温度 / °C</th><th scope="col"><span class="visually-hidden">操作</span></th></tr></thead>
+                <tbody id="profile-rows"></tbody>
+              </table>
+            </section>
+            <section class="environment-observe" aria-label="传感器测量">
+              <div class="environment-chart-header">
+                <label for="chart-sensor">温度曲线</label><select id="chart-sensor" aria-label="测量曲线器件"></select>
+              </div>
+              <canvas id="environment-chart" aria-label="最近 5 秒的环境、器件输入和测量曲线"></canvas>
+              <div class="environment-legend"><span>环境</span><span>器件输入</span><span>器件测量</span></div>
+              <div id="sensor-controls"></div>
+              <p id="sensor-empty">当前电路没有温度传感器。装配 LM35 或 LM75B 后可在这里查看对应的测量值。</p>
+            </section>
+          </div>
+        </div>
+        <div id="editor-pane" class="drawer" role="tabpanel">
+          <textarea id="source-code" spellcheck="false" aria-label="固件源代码"></textarea>
+          <div class="repair-controls">
+            <button id="repair-thermal" class="outline" hidden>锁定接线并用 AI 修复</button>
+            <button id="cancel-repair" class="outline" hidden>取消修复</button>
+            <button id="export-repair" class="outline" hidden>导出修复报告</button>
+          </div>
+          <div class="editor-footer"><span id="firmware-language">Arduino C++</span><span id="image-state" class="image-state"></span><div class="editor-actions"><button id="import-firmware" class="outline">载入 INO / HEX</button><input id="firmware-file" type="file" accept=".ino,.hex" hidden><button id="compile" class="outline"><i data-lucide="hammer"></i> 编译固件</button></div></div>
+        </div>
+        <pre id="serial-pane" class="drawer console" role="tabpanel" hidden></pre>
+        <div id="scope-pane" class="drawer scope" role="tabpanel" hidden>
+          <div class="scope-toolbar"><select id="trace-1" aria-label="波形通道 1"></select><select id="trace-2" aria-label="波形通道 2"></select><select id="trace-3" aria-label="波形通道 3"></select><select id="trace-span" aria-label="时间窗"><option value="2">2 ms</option><option value="20">20 ms</option><option value="500" selected>500 ms</option></select><button id="export-vcd">导出 VCD</button></div>
+          <canvas id="scope" aria-label="逻辑波形"></canvas><div id="scope-note">输出边沿来自 AVR 周期。外部输入随电路求解更新。X 表示电平未定义。</div>
+        </div>
+        <div id="bus-pane" class="drawer bus-pane" role="tabpanel" hidden>
+          <div class="bus-toolbar"><span id="bus-summary" aria-live="off">等待固件发起事务</span><label><input id="bus-errors" type="checkbox"> 仅异常</label><button id="bus-download" class="outline" disabled>导出记录</button></div>
+          <div class="bus-table-wrap">
+            <table class="bus-table">
+              <thead><tr><th>虚拟时间 ms</th><th>事件</th><th>地址</th><th>数据</th><th>应答</th><th>诊断</th></tr></thead>
+              <tbody id="bus-log"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="spi-pane" class="drawer bus-pane" role="tabpanel" hidden>
+          <div class="bus-toolbar"><span id="spi-summary"></span><button id="spi-download" class="outline" disabled>导出 SPI 记录</button></div>
+          <div class="bus-table-wrap"><table class="bus-table">
+            <thead><tr><th>片选结束 / ms</th><th>器件</th><th>MOSI</th><th>MISO</th><th>诊断</th></tr></thead>
+            <tbody id="spi-log"></tbody>
+          </table></div>
+        </div>
+        <pre id="build-pane" class="drawer console" role="tabpanel" hidden></pre>
+      <section class="inspect-box measurements-box">
+        <div class="section-row"><h3>仿真读数</h3><span id="sim-status" class="sim-status">就绪</span></div>
+        <div class="measure"><span>虚拟时间</span><strong id="clock">0.000 s</strong></div>
+        <label class="probe-label">数字测点<select id="reading-pin"></select></label>
+        <div class="measure"><span>数字电平</span><strong id="reading-level">—</strong></div>
+        <label class="probe-label">LED 支路<select id="reading-branch"></select></label>
+        <div class="measure"><span>支路电流</span><strong id="reading-current">—</strong></div>
+        <div class="measure"><span>LED 总电流</span><strong id="current">—</strong></div>
+        <label class="probe-label">节点电压 · 相对 GND<select id="probe" aria-label="电压探针"></select></label>
+        <button id="pick-probe" class="outline full"><i data-lucide="crosshair"></i>在画布选测点</button>
+        <div class="measure"><span id="probe-node">UNO A0</span><strong id="probe-voltage">—</strong></div>
+        <details class="scenario-guide" id="network-inspector"><summary>测点连通网络</summary>
+          <p id="network-summary"></p><ul id="network-terminals"></ul>
+          <div class="network-actions"><button id="focus-net" class="outline">定位网络</button><button id="export-netlist" class="outline">导出网表</button></div>
+        </details>
+        <p id="sim-warning" hidden></p>
+        <div id="servo-readings"></div>
+        <div id="oled-displays"></div>
+      </section>
+      <section class="inspect-box stimulus-box">
+        <div class="section-row"><h3>输入与激励</h3><button id="open-environment" class="outline">编辑工况</button></div>
+
+        <div id="controls-buttons"></div>
+        <div id="controls-pots"></div>
+        <details class="scenario-guide"><summary>工程操作提示</summary><p id="scenario-detail"></p></details>
+      </section>
+      <details class="inspect-box model-info">
+        <summary>仿真模型与精度</summary>
+        <p id="model-pin-info"></p>
+        <p>电阻采用标称值。UNO 电容使用后向欧拉法，最大步长 50 µs。二极管用固定压降与 1 Ω 导通电阻近似。</p>
+        <p>I²C 按事务模拟。F407 使用作业步进快照，环境记录仪的 I²C 事务显示所属虚拟时间区间。</p>
+        <p>UNO SPI 按片选与字节模拟。RC 舵机显示接收到的位置指令，模型仅处理供电和信号脉宽。</p>
+        <button id="check-picking" class="outline">检查三视角拾取</button>
+        <button id="export-picking" class="outline" hidden>导出拾取记录</button>
+        <p id="picking-summary" role="status"></p>
+        <pre id="picking-details" hidden></pre>
+        <div class="network-actions"><button id="open-scale-fixture" class="outline">打开 100 件 / 200 线基准</button>
+          <button id="run-scale-bench" class="outline" hidden>测试装配性能</button>
+          <button id="export-scale-bench" class="outline" hidden>导出性能记录</button></div>
+        <p id="scale-bench-status" role="status"></p>
+        <pre id="scale-bench-result" hidden></pre>
+      </details>
+      <section class="inspect-box wiring-box">
+        <div class="section-row"><h3>导线属性</h3><i data-lucide="waypoints"></i></div>
+        <p id="wire-empty">选择跳线并更换端点，或添加一根新的跳线。</p>
+        <div id="wire-controls" hidden>
+          <div class="endpoint-row"><label for="from">起点</label><select id="from" aria-label="导线起点"></select><button id="pick-from" aria-label="在 3D 视图选择起点" title="在 3D 视图选择起点"><i data-lucide="crosshair"></i></button></div>
+          <div class="endpoint-row"><label for="to">终点</label><select id="to" aria-label="导线终点"></select><button id="pick-to" aria-label="在 3D 视图选择终点" title="在 3D 视图选择终点"><i data-lucide="crosshair"></i></button></div>
+          <label>线弧高度<input id="lift" type="range" min="4" max="42" step="1" value="14" aria-label="线弧高度"></label>
+          <label>导线颜色<input id="wire-color" type="color" value="#db7850" aria-label="导线颜色"></label>
+          <div class="wire-actions">
+            <button id="apply-wire" class="primary">确认接线</button>
+            <button id="remove-wire" class="outline negative"><i data-lucide="trash-2"></i> 拔线</button>
+            <button id="cancel-wire" class="outline" hidden>取消</button>
+          </div>
+        </div>
+      </section>
+  </div>
+  <dialog id="project-dialog" class="library-dialog" aria-labelledby="project-dialog-title">
+    <form method="dialog">
+      <header class="dialog-title"><h2 id="project-dialog-title">新建工程</h2><button aria-label="关闭" value="cancel" formnovalidate>×</button></header>
+      <div class="dialog-fields">
+        <div class="library-form-meta">
+          <label>工程名称<input id="project-name" maxlength="80" placeholder="未命名工程"></label>
+          <label>装配基板<select id="project-breadboard"></select></label>
+          <label>起步工程<select id="project-template">
+            <option value="blank">空白装配</option><option value="button">按钮与外接 LED</option>
+          </select></label>
+        </div>
+        <div class="library-split">
+          <section class="library-list">
+            <label>查找板卡<input id="board-search" type="search" placeholder="板型、MCU、接口或电压" autocomplete="off"></label>
+            <div class="model-import-actions"><button id="import-board" type="button">导入板卡文件</button>
+              <button id="export-board-pack" type="button" hidden>导出板包</button>
+              <input id="board-file" type="file" accept=".json,.kicad_pcb" hidden></div>
+            <div id="board-options" role="group" aria-label="选择板卡"></div>
+            <p id="board-count" class="library-count" role="status"></p>
+            <p id="board-import-status" class="library-count" aria-live="polite"></p>
+          </section>
+          <section class="library-detail" aria-label="板卡能力">
+            <h3 id="board-selected"></h3>
+            <p id="board-capability" class="library-summary" aria-live="polite"></p>
+            <dl id="board-facts" class="library-facts"></dl>
+            <h4>仿真范围</h4>
+            <ul id="board-capabilities" class="capability-list"></ul>
+            <a id="board-source" target="_blank" rel="noopener" hidden>厂商引脚资料</a>
+          </section>
+        </div>
+        <select id="project-board" aria-label="已选板卡" hidden></select>
+      </div>
+      <footer class="dialog-actions"><button id="create-project" class="primary" value="create">创建工程</button></footer>
+    </form>
+  </dialog>
+  <dialog id="pcb-mapping" class="library-dialog" aria-labelledby="pcb-title">
+    <form id="pcb-form">
+      <header class="dialog-title"><h2 id="pcb-title">映射 KiCad 焊盘</h2><button id="pcb-cancel" type="button" aria-label="关闭">×</button></header>
+      <div class="dialog-fields">
+        <div class="library-form-meta">
+          <label>板卡名称<input id="pcb-name" maxlength="60" required></label>
+          <label>兼容板型<select id="pcb-base"></select></label>
+          <label>板卡修订<input id="pcb-revision" maxlength="32" value="Rev A" required></label>
+        </div>
+        <div class="library-split">
+          <section class="library-list">
+            <label>引脚映射<textarea id="pcb-pin-map" rows="8" spellcheck="false" placeholder="D2=J1.2" required></textarea></label>
+            <p id="pcb-pin-help" class="library-count"></p>
+            <label class="check"><input id="pcb-copper" type="checkbox" checked> 同名 KiCad 网络按板内导通处理</label>
+          </section>
+          <section class="library-detail">
+            <label>查找焊盘<input id="pcb-pad-search" type="search" placeholder="位号、焊盘或网络"></label>
+            <ul id="pcb-pad-list" class="pcb-pad-list"></ul>
+            <p id="pcb-pad-count" class="library-count"></p>
+          </section>
+        </div>
+        <p id="pcb-error" class="part-error" role="alert" hidden></p>
+      </div>
+      <footer class="dialog-actions"><button class="primary" id="pcb-accept" type="submit">导入并选用板卡</button></footer>
+    </form>
+  </dialog>
+  <dialog id="workspace-dialog" aria-labelledby="workspace-title">
+    <form method="dialog"><header class="dialog-title"><h2 id="workspace-title">本机工程</h2><button aria-label="关闭" value="cancel">×</button></header></form>
+    <div class="dialog-fields" id="saved-projects"></div>
+  </dialog>
+  <dialog id="assembly-pack-dialog" class="library-dialog" aria-labelledby="assembly-pack-title">
+    <form id="assembly-pack-form">
+      <header class="dialog-title"><h2 id="assembly-pack-title">导入装配包</h2>
+        <button id="assembly-pack-cancel" type="button" aria-label="关闭">×</button></header>
+      <div class="dialog-fields">
+        <p id="assembly-pack-summary" class="library-summary"></p>
+        <label><span id="assembly-pack-offset-label">面包板行偏移</span><input id="assembly-pack-offset" type="number" min="-62" max="62" step="1" value="0" required></label>
+        <div id="assembly-pack-routes" class="assembly-pack-routes"></div>
+        <p id="assembly-pack-result" role="status" class="library-count"></p>
+      </div>
+      <footer class="dialog-actions"><button type="submit" id="assembly-pack-apply" class="primary">添加到当前工程</button></footer>
+    </form>
+  </dialog>
+  <dialog id="placement" class="library-dialog" aria-labelledby="placement-title">
+    <header class="dialog-title"><h2 id="placement-title">器件库</h2><button id="cancel-part" aria-label="关闭器件库">×</button></header>
+    <div class="dialog-fields">
+      <div class="library-split">
+        <section class="library-list">
+          <label>搜索器件<input id="part-search" type="search" placeholder="名称、型号或功能" autocomplete="off"></label>
+          <div class="model-import-actions"><button id="import-part" type="button">导入器件包</button>
+            <button id="export-part-pack" type="button" hidden>导出器件包</button>
+            <input id="part-file" type="file" accept=".json" hidden></div>
+          <p id="part-import-status" class="library-count" aria-live="polite"></p>
+          <div class="catalog-filters">
+            <label>接口<select id="part-protocol"><option value="">全部接口</option></select></label>
+            <label>兼容性<select id="part-compatibility"><option value="">全部板卡</option><option value="current">仅当前板卡</option></select></label>
+          </div>
+          <label>器件型号<select id="part-kind" size="8"></select></label>
+          <p id="part-match-status" class="library-count" aria-live="polite"></p>
+        </section>
+        <section class="library-detail" aria-label="器件参数与放置">
+          <h3 id="part-selected"></h3>
+          <p id="part-spec" class="library-summary" hidden></p>
+          <p id="part-pins" class="part-pins" hidden></p>
+          <h4>安装位置</h4>
+          <div class="catalog-filters" id="breadboard-placement">
+            <label>起始孔<select id="part-hole" aria-label="元件起始孔"></select></label>
+            <label>朝向<select id="part-direction"><option value="1">编号递增</option><option value="-1">编号递减</option></select></label>
+          </div>
+          <div class="mount-fields" id="part-mount" hidden>
+            <label>X (mm)<input id="part-x" type="number" min="-400" max="400" step="any"></label>
+            <label>高度 Y (mm)<input id="part-y" type="number" min="-400" max="400" step="any"></label>
+            <label>Z (mm)<input id="part-z" type="number" min="-400" max="400" step="any"></label>
+            <label>平面旋转<select id="part-rotation"><option>0</option><option>90</option><option>180</option><option>270</option></select></label>
+          </div>
+          <p id="part-help" aria-live="polite"></p>
+          <label id="part-value-row" hidden><span id="part-value-label">参数</span><input id="part-value" type="number" step="any" aria-labelledby="part-value-label"></label>
+          <p id="part-error" class="part-error" role="alert" hidden></p>
+        </section>
+      </div>
+    </div>
+    <footer class="dialog-actions"><button id="place-part" class="primary">添加元件</button></footer>
+  </dialog>
+  <dialog id="board-mount-dialog" aria-labelledby="board-mount-title">
+    <form method="dialog">
+      <header class="dialog-title"><h2 id="board-mount-title">调整主板位置</h2><button value="cancel" aria-label="关闭主板位置" formnovalidate>×</button></header>
+      <div class="dialog-fields mount-fields">
+        <label>X (mm)<input id="board-x" type="number" min="-400" max="400" step="any" required></label>
+        <label>高度 Y (mm)<input id="board-y" type="number" min="-400" max="400" step="any" required></label>
+        <label>Z (mm)<input id="board-z" type="number" min="-400" max="400" step="any" required></label>
+        <label>平面旋转<select id="board-rotation"><option>0</option><option>90</option><option>180</option><option>270</option></select></label>
+      </div>
+      <footer class="dialog-actions"><button class="primary" value="save">应用位置</button></footer>
+    </form>
+  </dialog>
+  <dialog id="results-dialog" class="results-dialog" aria-labelledby="results-title">
+    <form method="dialog"><header class="dialog-title"><h2 id="results-title">作业管理器</h2><button aria-label="关闭结果">×</button></header></form>
+    <div class="dialog-fields">
+      <div class="job-grid-wrap">
+        <table class="job-grid" aria-label="归档作业">
+          <thead><tr><th>作业</th><th>执行状态</th><th>验收</th><th>虚拟时间</th><th>工程修订</th><th>固件</th><th>操作</th></tr></thead>
+          <tbody id="job-rows"></tbody>
+        </table>
+      </div>
+      <div class="result-pickers">
+        <label>主作业<select id="job-a"></select></label>
+        <label>对比作业<select id="job-b"></select></label>
+        <label>数字测点<select id="job-pin"></select></label>
+        <label>LED 支路<select id="job-part"></select></label>
+      </div>
+      <div class="result-pickers">
+        <label>游标 A / ms<input id="cursor-a" type="number" min="0" step="any" value="0"></label>
+        <label>游标 B / ms<input id="cursor-b" type="number" min="0" step="any" value="0"></label>
+        <label>触发条件<select id="job-trigger"><option value="off">自由定位</option><option value="rise">上升沿</option><option value="fall">下降沿</option></select></label>
+        <button id="seek-trigger" class="outline">定位触发沿</button>
+      </div>
+      <p id="job-note" aria-live="polite"></p>
+      <canvas id="result-plot" aria-label="两个作业的数字测点和支路电流曲线"></canvas>
+      <div id="job-summary" class="job-summary"></div>
+      <div class="result-pickers result-actions">
+        <button id="job-export" class="outline">导出主作业</button>
+        <button id="job-open" class="outline">打开主作业接线副本</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

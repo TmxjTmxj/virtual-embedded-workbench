@@ -1,0 +1,27 @@
+// STM32F103 startup registers needed by CMSIS SystemInit.
+// The independent Renode clocks are set by the runner.
+clockControl: Python.PythonPeripheral @ sysbus 0x40021000
+    size: 0x28
+    initable: true
+    script: '''
+if request.IsInit:
+    registers = {0: 0x83}
+elif request.IsWrite:
+    offset = request.Offset
+    value = request.Value
+    if offset == 0:
+        ready = ((value & 1) << 1) | ((value & (1 << 16)) << 1) | ((value & (1 << 24)) << 1)
+        value = (value & ~0x02020002) | ready
+    elif offset == 4:
+        source = value & 3
+        current = registers.get(4, 0) & 12
+        if source < 3 and registers[0] & (1 << (1, 17, 25)[source]):
+            current = source << 2
+        value = (value & ~12) | current
+    registers[offset] = value
+elif request.IsRead:
+    request.Value = registers.get(request.Offset, 0)
+'''
+
+flashAccessControl: Memory.ArrayMemory @ sysbus 0x40022000
+    size: 0x4

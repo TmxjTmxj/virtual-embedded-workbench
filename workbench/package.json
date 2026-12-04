@@ -1,0 +1,22 @@
+{
+  "name": "virtual-embedded-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "check:models": "node scripts/check-models.mjs",
+    "firmware": "node scripts/compile-examples.mjs",
+    "verify:project": "node scripts/run-project.mjs"
+  },
+  "dependencies": {
+    "avr8js": "0.21.0",
+    "esbuild": "0.25.12",
+    "lucide": "0.548.0",
+    "occt-import-js": "0.0.23",
+    "rp2040js": "1.4.1",
+    "three": "0.180.0"
+  }
+}

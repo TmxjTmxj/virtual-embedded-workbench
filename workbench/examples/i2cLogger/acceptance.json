@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "powered-bus-records-first-sample",
+      "durationMs": 180,
+      "actions": [{ "atMs": 0, "type": "temperature", "value": 25.5 }],
+      "checks": [
+        { "atMs": 150, "type": "i2cAddress", "address": 72, "ack": true },
+        { "atMs": 150, "type": "i2cAddress", "address": 80, "ack": false, "reason": "器件忙" },
+        { "atMs": 150, "type": "eeprom", "partId": "memory", "address": 32, "value": 0 },
+        { "atMs": 150, "type": "eeprom", "partId": "memory", "address": 33, "value": 204 },
+        { "atMs": 150, "type": "serial", "includes": "LOG_Q8=204" }
+      ]
+    },
+    {
+      "id": "open-sensor-sda-produces-nack",
+      "durationMs": 180,
+      "removeWires": ["lm75-sda"],
+      "checks": [
+        { "atMs": 150, "type": "i2cAddress", "address": 72, "ack": false, "reason": "未接到匹配" },
+        { "atMs": 150, "type": "eeprom", "partId": "memory", "address": 33, "value": 255 },
+        { "atMs": 150, "type": "serial", "includes": "ERR:LM75B" }
+      ]
+    }
+  ]
+}

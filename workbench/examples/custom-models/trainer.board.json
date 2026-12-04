@@ -1,0 +1,19 @@
+{
+  "format": "workbench-board",
+  "version": 1,
+  "id": "custom:avr-trainer",
+  "name": "AVR 扩展训练板",
+  "revision": "Rev A",
+  "base": "arduino:avr:uno",
+  "width": 62,
+  "depth": 39,
+  "color": "#23695d",
+  "outline": [[0, 0], [62, 0], [62, 34], [57, 39], [0, 39]],
+  "pads": {
+    "GND1": [18, 7],
+    "D2": [23.08, 7],
+    "D9": [28.16, 7],
+    "5V": [33.24, 7],
+    "A0": [38.32, 7]
+  }
+}

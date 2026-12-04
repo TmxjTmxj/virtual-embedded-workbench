@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "nano-a6-divider-and-a7-reference",
+      "durationMs": 50,
+      "checks": [
+        { "type": "voltage", "pin": "A6", "atMs": 40, "value": 2.5, "tolerance": 0.002 },
+        { "type": "voltage", "pin": "A7", "atMs": 40, "value": 5, "tolerance": 0.002 },
+        { "type": "serial", "includes": "A6=512 A7=1023", "atMs": 40 },
+        { "type": "branchCurrent", "partId": "led", "atMs": 40, "unit": "mA", "value": 9.09, "tolerance": 0.1 }
+      ]
+    },
+    {
+      "id": "nano-a6-signal-moved-to-a0",
+      "durationMs": 50,
+      "rewire": [{ "id": "adc-a6", "a": "A0" }],
+      "checks": [
+        { "type": "serial", "includes": "A6=0 A7=1023", "atMs": 40 },
+        { "type": "branchCurrent", "partId": "led", "atMs": 40, "unit": "mA", "value": 0, "tolerance": 0.05 }
+      ]
+    }
+  ]
+}

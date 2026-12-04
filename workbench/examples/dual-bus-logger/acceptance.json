@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "both-buses-and-independent-selects",
+      "durationMs": 70,
+      "checks": [
+        { "type": "i2cAddress", "address": 72, "ack": true, "atMs": 60 },
+        { "type": "spiTransaction", "partId": "primary", "command": 2, "reason": null, "atMs": 60 },
+        { "type": "spiTransaction", "partId": "backup", "command": 2, "reason": null, "atMs": 60 },
+        { "type": "spiMemory", "partId": "primary", "address": 32, "value": 25, "atMs": 60 },
+        { "type": "spiMemory", "partId": "backup", "address": 32, "value": 188, "atMs": 60 },
+        { "type": "serial", "includes": "PRIMARY=25 BACKUP=188", "atMs": 60 }
+      ]
+    },
+    {
+      "id": "wrong-backup-select-isolates-primary",
+      "durationMs": 70,
+      "rewire": [{ "id": "backup-cs", "a": "D6" }],
+      "checks": [
+        { "type": "i2cAddress", "address": 72, "ack": true, "atMs": 60 },
+        { "type": "spiMemory", "partId": "primary", "address": 32, "value": 25, "atMs": 60 },
+        { "type": "spiMemory", "partId": "backup", "address": 32, "value": 255, "atMs": 60 },
+        { "type": "serial", "includes": "PRIMARY=25 BACKUP=255", "atMs": 60 }
+      ]
+    },
+    {
+      "id": "sensor-sda-open-preserves-erased-memory",
+      "durationMs": 70,
+      "removeWires": ["sensor-sda"],
+      "checks": [
+        { "type": "i2cAddress", "address": 72, "ack": false, "atMs": 60 },
+        { "type": "spiMemory", "partId": "primary", "address": 32, "value": 255, "atMs": 60 },
+        { "type": "spiMemory", "partId": "backup", "address": 32, "value": 255, "atMs": 60 },
+        { "type": "serial", "includes": "SENSOR NACK", "atMs": 60 }
+      ]
+    }
+  ]
+}

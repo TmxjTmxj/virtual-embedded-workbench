@@ -1,0 +1,60 @@
+.hardware-work{max-width:1500px;margin:auto;padding:24px 26px 32px}
+.hardware-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:21px}
+.hardware-heading h1{font-size:29px;line-height:1.1;margin:0 0 8px}
+.hardware-heading p,.panel-note{font-size:12px;color:var(--muted);line-height:1.65}
+.hardware-mode{display:flex;align-items:center;gap:8px;color:#47616a;font:12px Consolas,"Microsoft YaHei",monospace}
+.hardware-grid{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(290px,1fr);gap:14px;align-items:start}
+.hardware-panel{min-width:0;background:var(--white);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.hardware-panel>header{min-height:45px;padding:0 13px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.hardware-panel>header>span,.hardware-panel>header>button,.hardware-panel>header>select{margin-left:auto}
+.hardware-panel>header>span{font-size:11px;color:#496670}
+.hardware-panel>header>button{min-height:27px;font-size:11px}
+.panel-body{padding:13px}
+.hardware-panel input:not([type=checkbox]),.hardware-panel select{min-width:0;min-height:32px;border:1px solid #c7d0cb;border-radius:4px;padding:0 7px;background:#fffefa}
+.hardware-panel label{display:grid;gap:5px;font-size:12px;color:#465963;min-width:0}
+.field-action{display:flex;align-items:flex-end;gap:7px;margin:7px 0 11px}
+.field-action>input,.field-action .grow{flex:1;min-width:0}
+.field-action button{min-height:32px;font-size:12px}
+.field-split>label:first-child{flex:1;min-width:0}
+.environment{background:#f1f4ee;border:1px solid #dce4da;border-radius:4px;padding:8px;margin:9px 0}
+.environment p{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.environment>div{margin-top:7px;display:flex;flex-wrap:wrap;gap:5px}
+.environment button{min-height:26px;font-size:11px;padding-inline:7px}
+.firmware-edit{width:100%;height:218px;padding:10px 12px;resize:vertical;border:1px solid #c7d0cb;border-radius:4px;background:#f4f6ee;color:#253c46;font:12px/1.58 Consolas,monospace;white-space:pre;tab-size:2}
+.hardware-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:8px;flex-wrap:wrap}
+.hardware-actions>span{font-size:11px;color:var(--muted);margin-right:auto}
+.target-fields{margin:12px 0;padding:4px 0;border-block:1px solid var(--border)}
+.target-fields div{display:flex;align-items:center;justify-content:space-between;padding:6px 0;gap:8px;font-size:12px}
+.target-fields dt{color:var(--muted)}
+.target-fields dd{margin:0;text-align:right;overflow-wrap:anywhere;font:12px Consolas,"Microsoft YaHei",monospace}
+.artifact-details{font:11px/1.65 Consolas,"Microsoft YaHei",monospace;overflow-wrap:anywhere;white-space:pre-wrap;padding:6px 8px;background:#eef3ee;border:1px solid #d9e2db;border-radius:4px}
+.hardware-panel .checkbox-label{display:flex;align-items:center;gap:6px;margin:9px 0 11px}
+.wiring-table-wrap{overflow:auto}
+.physical-pins{width:100%;border-collapse:collapse;margin-top:8px;min-width:340px;font-size:12px}
+.physical-pins th{text-align:left;padding:7px 5px;color:var(--muted);font-weight:600}
+.physical-pins td{border-top:1px solid var(--border);padding:5px;vertical-align:middle}
+.physical-pins td:first-child{min-width:94px;font-family:Consolas,monospace}
+.physical-pins td:nth-child(2){width:37%}
+.physical-pins input{width:100%}
+.physical-pins button{min-height:28px;font-size:11px}
+.log-body pre{margin:0;background:#24333c;color:#dce8e3;font:12px/1.6 Consolas,"Microsoft YaHei",monospace;min-height:234px;height:255px;overflow:auto;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:4px}
+.hardware-message{margin:0 0 13px;padding:10px 12px;border-left:3px solid #3d7979;background:#eaf2ee;font-size:13px;overflow-wrap:anywhere}
+.hardware-message[data-error=true]{background:#f8eddb;border-color:#b77632}
+.hardware-embedded{--paper:#f5f7f9;--white:#fff;--ink:#1b2430;--muted:#4a5868;--border:#c3cbd4;--accent:#1d5fa8;font-size:12px}
+.hardware-embedded .appbar{display:none}
+.hardware-embedded .hardware-work{padding:10px}
+.hardware-embedded .hardware-grid{gap:8px}
+.hardware-embedded .hardware-heading{margin-bottom:9px;align-items:center}
+.hardware-embedded .hardware-heading h1{font-size:15px;margin-bottom:3px}
+.hardware-embedded .hardware-panel{border-radius:2px}
+.hardware-embedded .hardware-panel>header{min-height:28px;background:#e9edf1}
+.hardware-embedded .hardware-panel input:not([type=checkbox]),.hardware-embedded .hardware-panel select{min-height:26px;border-radius:2px}
+.hardware-embedded .primary{background:#1d5fa8;color:#fff;border-color:#1b4b82}
+#flash-dialog{width:min(540px,94vw);border:1px solid #869a9e;border-radius:7px;color:var(--ink);background:var(--white);padding:20px}
+#flash-dialog::backdrop{background:#18252bbb}
+#flash-dialog h2{font-size:18px;margin-bottom:10px}
+#flash-dialog p{font-size:13px;color:var(--muted)}
+#flash-plan{font:12px/1.7 Consolas,"Microsoft YaHei",monospace;background:#edf1ec;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:820px){.hardware-grid{grid-template-columns:1fr}.hardware-mode{display:none}}
+@media(max-width:520px){.hardware-work{padding:18px 11px}.hardware-heading h1{font-size:22px}.hardware-grid{gap:12px}.hardware-actions button{font-size:12px}.panel-body{padding:10px}}
+

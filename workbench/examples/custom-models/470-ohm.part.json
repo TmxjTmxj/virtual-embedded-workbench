@@ -1,0 +1,12 @@
+{
+  "format": "workbench-part",
+  "version": 1,
+  "id": "custom:r470-axial",
+  "name": "R470 轴向电阻",
+  "base": "resistor",
+  "color": "#92734f",
+  "mark": "470 Ω",
+  "offsets": [0, 3],
+  "pins": ["1", "2"],
+  "value": 470
+}

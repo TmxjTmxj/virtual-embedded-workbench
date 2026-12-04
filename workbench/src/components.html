@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>组件预览 · 嵌入式工作台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./app.css">
+  <script defer src="./components.js"></script>
+</head>
+<body class="engineering-workbench">
+  <main class="component-preview">
+    <header>
+      <a href="./">返回工作台</a>
+      <h1>工作台组件预览</h1>
+      <button type="button" id="preview-theme" aria-pressed="false">深色主题</button>
+    </header>
+    <section aria-label="命令与输入">
+      <h2>命令与输入</h2>
+      <div class="preview-toolbar" role="toolbar" aria-label="操作预览">
+        <button class="primary" type="button" data-preview="运行命令">运行</button>
+        <button class="outline" type="button" data-preview="复位命令">复位</button>
+        <button class="outline" disabled type="button">撤销</button>
+        <label>工程名称 <input value="温度报警器"></label>
+        <label>目标 <select><option>Arduino UNO R3</option><option>STM32F407G-DISC1</option></select></label>
+        <details class="engineering-menu-group">
+          <summary>操作菜单</summary>
+          <div class="engineering-menu-panel"><button type="button" data-preview="导出命令">导出网表</button></div>
+        </details>
+        <button type="button" id="preview-context" aria-expanded="false">对象菜单</button>
+        <div class="preview-context" id="preview-context-items" hidden>
+          <button type="button" data-preview="定位命令">定位对象</button>
+        </div>
+      </div>
+    </section>
+    <section aria-label="面板与状态">
+      <h2>面板与状态</h2>
+      <div class="preview-panels">
+        <div>
+          <div class="engineering-tabs" role="tablist" aria-label="示例页签">
+            <button type="button" role="tab" id="preview-model-tab" aria-selected="true" aria-controls="preview-model">模型</button>
+            <button type="button" role="tab" id="preview-results-tab" aria-selected="false" aria-controls="preview-results" tabindex="-1">结果</button>
+          </div>
+          <div id="preview-model" role="tabpanel" aria-labelledby="preview-model-tab">
+            <details class="model-branch" open>
+              <summary><span class="node-name">硬件</span></summary>
+              <button class="model-node selected-object" type="button" data-preview="选中 LED1" aria-pressed="true">
+                <span class="node-glyph">◇</span><span class="node-name">LED1</span><span class="node-detail">红色 LED</span>
+              </button>
+            </details>
+          </div>
+          <div id="preview-results" role="tabpanel" aria-labelledby="preview-results-tab" hidden>
+            <p class="engineering-empty">运行仿真后查看作业结果。</p>
+          </div>
+        </div>
+        <div class="panel-grip"></div>
+        <section class="property-section">
+          <h3>属性</h3>
+          <dl><dt>目标</dt><dd>LED1</dd><dt>单位</dt><dd>mA</dd></dl>
+          <table class="preview-table">
+            <thead><tr><th scope="col">断言</th><th scope="col">状态</th></tr></thead>
+            <tbody><tr><td>观察支路电流</td><td><span class="preview-badge">通过</span></td></tr></tbody>
+          </table>
+        </section>
+      </div>
+      <div class="engineering-status preview-status" role="status"><span id="preview-message">提示  选择一个命令查看反馈</span><span>就绪</span></div>
+    </section>
+  </main>
+</body>
+</html>

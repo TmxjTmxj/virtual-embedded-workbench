@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "two-positions",
+      "durationMs": 180,
+      "checks": [
+        {"type":"servoPosition","partId":"servo","status":"tracking","value":20,"tolerance":2,"atMs":55},
+        {"type":"servoPosition","partId":"servo","status":"tracking","value":80,"tolerance":2,"atMs":155}
+      ]
+    },
+    {
+      "id": "open-signal",
+      "durationMs": 180,
+      "removeWires": ["servo-signal"],
+      "checks": [{"type":"servoPosition","partId":"servo","status":"no-valid-signal","atMs":155}]
+    },
+    {
+      "id": "open-power",
+      "durationMs": 180,
+      "removeWires": ["servo-power"],
+      "checks": [{"type":"servoPosition","partId":"servo","status":"no-power","atMs":155}]
+    }
+  ]
+}

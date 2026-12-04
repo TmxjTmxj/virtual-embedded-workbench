@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "hysteresis-through-chamber-cycle",
+      "durationMs": 800,
+      "environment": {
+        "temperature": 25,
+        "mode": "step",
+        "points": [
+          {
+            "ms": 0,
+            "temperature": 25
+          },
+          {
+            "ms": 200,
+            "temperature": 32
+          },
+          {
+            "ms": 450,
+            "temperature": 29
+          },
+          {
+            "ms": 650,
+            "temperature": 26
+          }
+        ],
+        "overrides": {}
+      },
+      "checks": [
+        {
+          "type": "temperature",
+          "atMs": 180,
+          "value": 25,
+          "tolerance": 0.001
+        },
+        {
+          "type": "voltage",
+          "atMs": 180,
+          "pin": "A0",
+          "value": 0.25,
+          "tolerance": 0.0002
+        },
+        {
+          "type": "gpio",
+          "atMs": 180,
+          "pin": "D9",
+          "value": 0
+        },
+        {
+          "type": "temperature",
+          "atMs": 200,
+          "value": 32,
+          "tolerance": 0.001
+        },
+        {
+          "type": "voltage",
+          "atMs": 200,
+          "pin": "A0",
+          "value": 0.32,
+          "tolerance": 0.0002
+        },
+        {
+          "type": "gpio",
+          "atMs": 360,
+          "pin": "D9",
+          "value": 1
+        },
+        {"type":"branchCurrent","partId":"led","atMs":360,"unit":"mA","value":9.06,"tolerance":0.25},
+        {
+          "type": "temperature",
+          "atMs": 600,
+          "value": 29,
+          "tolerance": 0.001
+        },
+        {
+          "type": "voltage",
+          "atMs": 600,
+          "pin": "A0",
+          "value": 0.29,
+          "tolerance": 0.0002
+        },
+        {
+          "type": "gpio",
+          "atMs": 600,
+          "pin": "D9",
+          "value": 1
+        },
+        {
+          "type": "temperature",
+          "atMs": 780,
+          "value": 26,
+          "tolerance": 0.001
+        },
+        {
+          "type": "voltage",
+          "atMs": 780,
+          "pin": "A0",
+          "value": 0.26,
+          "tolerance": 0.0002
+        },
+        {
+          "type": "gpio",
+          "atMs": 780,
+          "pin": "D9",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "linear-ramp-and-local-probe",
+      "durationMs": 650,
+      "environment": {
+        "temperature": 25,
+        "mode": "linear",
+        "points": [
+          {
+            "ms": 0,
+            "temperature": 20
+          },
+          {
+            "ms": 400,
+            "temperature": 40
+          }
+        ],
+        "overrides": {
+          "lm35": 25
+        }
+      },
+      "actions": [
+        {
+          "type": "sensor-temperature",
+          "atMs": 300,
+          "partId": "lm35",
+          "value": null
+        }
+      ],
+      "checks": [
+        {
+          "type": "temperature",
+          "atMs": 200,
+          "value": 30,
+          "tolerance": 0.001
+        },
+        {
+          "type": "temperature",
+          "atMs": 200,
+          "value": 25,
+          "tolerance": 0.001,
+          "partId": "lm35"
+        },
+        {
+          "type": "voltage",
+          "atMs": 200,
+          "pin": "A0",
+          "value": 0.25,
+          "tolerance": 0.0002
+        },
+        {
+          "type": "gpio",
+          "atMs": 200,
+          "pin": "D9",
+          "value": 0
+        },
+        {
+          "type": "temperature",
+          "atMs": 300,
+          "value": 35,
+          "tolerance": 0.001,
+          "partId": "lm35"
+        },
+        {
+          "type": "voltage",
+          "atMs": 350,
+          "pin": "A0",
+          "value": 0.375,
+          "tolerance": 0.0002
+        },
+        {
+          "type": "gpio",
+          "atMs": 460,
+          "pin": "D9",
+          "value": 1
+        },
+        {"type":"branchCurrent","partId":"led","atMs":460,"unit":"mA","value":9.06,"tolerance":0.25},
+        {
+          "type": "voltage",
+          "atMs": 600,
+          "pin": "A0",
+          "value": 0.4,
+          "tolerance": 0.0002
+        }
+      ]
+    }
+  ]
+}

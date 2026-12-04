@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "cases": [
+    {"id":"adc-half-scale-and-rtc-new-year","durationMs":1200,"checks":[
+      {"type":"spiTransaction","partId":"adc","command":1,"reason":null,"atMs":1100},
+      {"type":"serial","includes":"ADC CH0=512","atMs":1100},
+      {"type":"i2cAddress","address":104,"ack":true,"atMs":1100},
+      {"type":"serial","includes":"RTC 23 01 01 00 00 00","atMs":1100}
+    ]},
+    {"id":"open-adc-reference-retains-rtc","durationMs":1200,"removeWires":["adc-ref"],"checks":[
+      {"type":"spiTransaction","partId":"adc","command":1,"reason":"reference-invalid","atMs":1100},
+      {"type":"serial","includes":"ADC CH0=1023","atMs":1100},
+      {"type":"serial","includes":"RTC 23 01 01 00 00 00","atMs":1100}
+    ]},
+    {"id":"open-rtc-sda-retains-adc","durationMs":1200,"removeWires":["rtc-sda"],"checks":[
+      {"type":"serial","includes":"ADC CH0=512","atMs":1100},
+      {"type":"i2cAddress","address":104,"ack":false,"atMs":1100},
+      {"type":"serial","includes":"RTC NACK","atMs":1100}
+    ]},
+    {"id":"open-rtc-power-retains-adc","durationMs":1200,"removeWires":["rtc-power"],"checks":[
+      {"type":"serial","includes":"ADC CH0=512","atMs":1100},
+      {"type":"i2cAddress","address":104,"ack":false,"atMs":1100},
+      {"type":"serial","includes":"RTC NACK","atMs":1100}
+    ]},
+    {"id":"wrong-adc-select-retains-rtc","durationMs":1200,"rewire":[{"id":"adc-cs","a":"D6"}],"checks":[
+      {"type":"serial","includes":"ADC CH0=1023","atMs":1100},
+      {"type":"serial","includes":"RTC 23 01 01 00 00 00","atMs":1100}
+    ]}
+  ]
+}

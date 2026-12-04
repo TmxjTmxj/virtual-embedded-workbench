@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "cases": [
+    {"id":"pro-mini-3v3-8mhz","durationMs":90,"checks":[
+      {"type":"voltage","pin":"A0","atMs":15,"value":1.65,"tolerance":0.002},
+      {"type":"gpio","pin":"D9","atMs":37,"value":0},
+      {"type":"gpio","pin":"D9","atMs":46,"value":1},
+      {"type":"serial","atMs":70,"includes":"ADC=512"},
+      {"type":"branchCurrent","partId":"led","atMs":70,"unit":"mA","value":3.93,"tolerance":0.15}
+    ]},
+    {"id":"pro-mini-moved-adc","durationMs":90,"rewire":[{"id":"adc-a0","a":"A1"}],"checks":[
+      {"type":"serial","atMs":70,"includes":"ADC=0"},
+      {"type":"branchCurrent","partId":"led","atMs":70,"unit":"mA","value":0,"tolerance":0.02}
+    ]}
+  ]
+}

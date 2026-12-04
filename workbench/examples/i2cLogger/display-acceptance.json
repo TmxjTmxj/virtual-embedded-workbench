@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "temperature-bar-changes",
+      "durationMs": 380,
+      "actions": [
+        {"type":"temperature","atMs":0,"value":25.5},
+        {"type":"temperature","atMs":130,"value":32}
+      ],
+      "checks": [
+        {"type":"i2cAddress","atMs":125,"address":60,"ack":true},
+        {"type":"oledDigest","atMs":125,"partId":"display","value":"c8dd7c6c"},
+        {"type":"oledDigest","atMs":380,"partId":"display","value":"bb8aa185"},
+        {"type":"serial","atMs":380,"includes":"TEMP_Q8=256"}
+      ]
+    },
+    {
+      "id": "wrong-address-leaves-panel-dark",
+      "durationMs": 150,
+      "rewire": [{"id":"ground-sa0","a":"BB:B2"}],
+      "checks": [
+        {"type":"i2cAddress","atMs":150,"address":60,"ack":false},
+        {"type":"oledDigest","atMs":150,"partId":"display","value":"4d7705c5"}
+      ]
+    },
+    {
+      "id": "sensor-open-shows-fault-line",
+      "durationMs": 150,
+      "removeWires": ["sda-temp"],
+      "checks": [
+        {"type":"i2cAddress","atMs":150,"address":72,"ack":false},
+        {"type":"oledDigest","atMs":150,"partId":"display","value":"04ad05c5"},
+        {"type":"serial","atMs":150,"includes":"ERR:LM75B"}
+      ]
+    }
+  ]
+}
